@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pendaftaran Mahasiswa Baru</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 30px;
+        background: #f4f4f4;
+      }
+
+      h2 {
+        text-align: center;
+      }
+
+      .container {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+
+      table,
+      th,
+      td {
+        border: 1px solid black;
+      }
+
+      th,
+      td {
+        padding: 8px;
+        text-align: center;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+        margin-bottom: 10px;
+      }
+
+      button {
+        padding: 10px 20px;
+        border: none;
+        background: blue;
+        color: white;
+        cursor: pointer;
+        border-radius: 5px;
+      }
+
+      button:hover {
+        background: darkblue;
+      }
+
+      .flex {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h2>FORM PENDAFTARAN MAHASISWA BARU</h2>
+
+      <div class="flex">
+        <div>
+          <label>Nama Pendaftar</label>
+          <input type="text" id="nama" />
+
+          <label>Jenis Kelamin</label><br />
+          <input type="radio" name="jk" value="Laki-Laki" /> Laki-Laki
+          <input type="radio" name="jk" value="Perempuan" /> Perempuan
+          <br /><br />
+
+          <label>Tanggal Lahir</label>
+          <input type="date" id="tgl" />
+
+          <label>Pekerjaan Orang Tua</label>
+          <select id="pekerjaan">
+            <option value="PNS">PNS</option>
+            <option value="Wiraswasta">Wiraswasta</option>
+            <option value="Petani">Petani</option>
+            <option value="Buruh">Buruh</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Tempat Tes</label>
+          <select id="tempat">
+            <option value="A">Gedung A</option>
+            <option value="B">Gedung B</option>
+            <option value="V">Viktor</option>
+          </select>
+
+          <label>Bulan Tes</label>
+          <input type="number" id="bulan" min="1" max="12" />
+
+          <label>Nilai Matematika</label>
+          <input type="number" id="mat" />
+
+          <label>Nilai Bahasa Inggris</label>
+          <input type="number" id="ing" />
+
+          <label>Nilai Umum</label>
+          <input type="number" id="umum" />
+        </div>
+      </div>
+
+      <button onclick="simpanData()">SIMPAN</button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Nama</th>
+            <th>JK</th>
+            <th>Tgl Lahir</th>
+            <th>Pek. Ortu</th>
+            <th>Tempat Tes</th>
+            <th>Bulan Tes</th>
+            <th>MAT</th>
+            <th>ING</th>
+            <th>UMUM</th>
+            <th>Rata-rata</th>
+            <th>Keterangan</th>
+          </tr>
+        </thead>
+
+        <tbody id="tabelData"></tbody>
+      </table>
+
+      <h3>Total Pendaftar : <span id="total">0</span></h3>
+      <h3>Jumlah Lulus : <span id="lulus">0</span></h3>
+      <h3>Jumlah Tidak Lulus : <span id="tidak">0</span></h3>
+    </div>
+
+    <script>
+      let no = 1;
+      let total = 0;
+      let lulus = 0;
+      let tidak = 0;
+
+      function simpanData() {
+        let nama = document.getElementById("nama").value;
+        let jk = document.querySelector('input[name="jk"]:checked');
+        let tgl = document.getElementById("tgl").value;
+        let pekerjaan = document.getElementById("pekerjaan").value;
+        let tempat = document.getElementById("tempat").value;
+        let bulan = document.getElementById("bulan").value;
+
+        let mat = parseFloat(document.getElementById("mat").value);
+        let ing = parseFloat(document.getElementById("ing").value);
+        let umum = parseFloat(document.getElementById("umum").value);
+
+        if (!jk) {
+          alert("Pilih jenis kelamin");
+          return;
+        }
+
+        jk = jk.value;
+
+        // Kode pendaftaran
+        let kode = tempat + no + "-" + bulan;
+
+        // Rata-rata
+        let rata = (mat + ing + umum) / 3;
+
+        // Keterangan
+        let ket = "";
+
+        if (rata >= 70) {
+          ket = "Lulus";
+          lulus++;
+        } else if (rata >= 60 && rata < 70) {
+          ket = "Cadangan";
+        } else {
+          ket = "Tidak Lulus";
+          tidak++;
+        }
+
+        total++;
+
+        let tabel = document.getElementById("tabelData");
+
+        tabel.innerHTML += `
+        <tr>
+            <td>${kode}</td>
+            <td>${nama}</td>
+            <td>${jk}</td>
+            <td>${tgl}</td>
+            <td>${pekerjaan}</td>
+            <td>${tempat}</td>
+            <td>${bulan}</td>
+            <td>${mat}</td>
+            <td>${ing}</td>
+            <td>${umum}</td>
+            <td>${rata.toFixed(2)}</td>
+            <td>${ket}</td>
+        </tr>
+    `;
+
+        document.getElementById("total").innerText = total;
+        document.getElementById("lulus").innerText = lulus;
+        document.getElementById("tidak").innerText = tidak;
+
+        no++;
+
+        // Reset form
+        document.getElementById("nama").value = "";
+        document.getElementById("tgl").value = "";
+        document.getElementById("bulan").value = "";
+        document.getElementById("mat").value = "";
+        document.getElementById("ing").value = "";
+        document.getElementById("umum").value = "";
+
+        let radio = document.querySelectorAll('input[name="jk"]');
+        radio.forEach((r) => (r.checked = false));
+      }
+    </script>
+  </body>
+</html>
